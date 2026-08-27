@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>충남과학고 입결결과 프로그램</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Chungnam Science High School</p>
+        <h1>충남과학고 입결결과 프로그램</h1>
+      </div>
+      <div class="source-pill" id="sourceSummary">데이터 준비 중</div>
+    </header>
+
+    <main>
+      <section class="control-band" aria-labelledby="searchTitle">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">검색</p>
+            <h2 id="searchTitle">대학별 입결 결과</h2>
+          </div>
+          <div class="action-row">
+            <button type="button" class="ghost-button" id="resetButton">초기화</button>
+            <button type="button" class="solid-button" id="exportButton">CSV</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label>
+            대학
+            <select id="universityFilter"></select>
+          </label>
+          <label>
+            기수
+            <select id="cohortFilter"></select>
+          </label>
+          <label>
+            합불
+            <select id="resultGroupFilter"></select>
+          </label>
+          <label>
+            합격유형
+            <select id="resultTypeFilter"></select>
+          </label>
+          <label>
+            전형
+            <select id="admissionTypeFilter"></select>
+          </label>
+          <label>
+            학과
+            <input id="departmentSearch" type="search" placeholder="학과명" />
+          </label>
+          <label>
+            분석 기준
+            <select id="sampleMode">
+              <option value="unique">고유 학생</option>
+              <option value="attempts">지원 결과</option>
+            </select>
+          </label>
+          <label class="scale-toggle-label">
+            등급 체계
+            <button type="button" class="scale-toggle" id="gradeScaleToggle" aria-pressed="false">
+              <span id="gradeScaleMode">9등급제 원자료</span>
+              <strong id="gradeScaleAction">5등급제로 변환</strong>
+            </button>
+          </label>
+          <label>
+            정렬
+            <select id="sortBy">
+              <option value="overallGrade">전체등급</option>
+              <option value="mathScienceGrade">수과등급</option>
+              <option value="cohort">기수</option>
+              <option value="admissionType">전형</option>
+              <option value="resultType">합격유형</option>
+              <option value="university">대학</option>
+            </select>
+          </label>
+          <label>
+            방향
+            <button type="button" class="inline-button" id="sortDirection">오름차순</button>
+          </label>
+        </div>
+      </section>
+
+      <section class="student-band" aria-labelledby="studentTitle">
+        <div class="section-title compact">
+          <div>
+            <p class="eyebrow">상담</p>
+            <h2 id="studentTitle">상담 학생 위치</h2>
+          </div>
+        </div>
+        <div class="student-inputs">
+          <label>
+            <span id="studentOverallLabel">전체등급</span>
+            <input id="studentOverall" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 4.20" aria-describedby="scaleNote" />
+          </label>
+          <label>
+            <span id="studentMathScienceLabel">수과등급</span>
+            <input id="studentMathScience" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 4.00" aria-describedby="scaleNote" />
+          </label>
+          <div class="position-panel" id="studentPosition" aria-live="polite">
+            <span class="position-empty">등급 입력 대기</span>
+          </div>
+        </div>
+        <p class="scale-note" id="scaleNote"></p>
+      </section>
+
+      <section class="metric-grid" aria-label="요약 지표">
+        <article class="metric">
+          <span id="metricTotalLabel">표본 수</span>
+          <strong id="metricTotal">0</strong>
+        </article>
+        <article class="metric">
+          <span>합격 건수</span>
+          <strong id="metricAccepted">0</strong>
+        </article>
+        <article class="metric">
+          <span>합격률</span>
+          <strong id="metricRate">0%</strong>
+        </article>
+        <article class="metric">
+          <span>합격 커트라인</span>
+          <strong id="metricCutline">-</strong>
+          <small id="metricSampleNote"></small>
+        </article>
+      </section>
+
+      <section class="advisor-grid" aria-label="상담 분석">
+        <article class="panel report-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Counsel</p>
+              <h2>상담 리포트</h2>
+            </div>
+          </div>
+          <div class="report-grid" id="advisorReport"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Track</p>
+              <h2>전형별 합격률</h2>
+            </div>
+          </div>
+          <div class="insight-list" id="typeInsightList"></div>
+        </article>
+      </section>
+
+      <section class="panel fit-band" aria-labelledby="fitTitle">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Fit</p>
+            <h2 id="fitTitle">대학별 적정도</h2>
+          </div>
+          <div class="table-count" id="fitSummary">등급 입력 대기</div>
+        </div>
+        <div class="fit-list" id="fitList"></div>
+      </section>
+
+      <section class="visual-grid">
+        <article class="panel scatter-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Scatter</p>
+              <h2>대학별 입결 산포도</h2>
+            </div>
+            <div class="legend" id="scatterLegend"></div>
+          </div>
+          <div class="chart-frame">
+            <svg id="scatterPlot" role="img" aria-label="입결 산포도"></svg>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Cohort</p>
+              <h2>기수별 결과</h2>
+            </div>
+          </div>
+          <div class="chart-frame small">
+            <svg id="cohortChart" role="img" aria-label="기수별 합격 유형 그래프"></svg>
+          </div>
+          <div class="result-list" id="resultList"></div>
+        </article>
+      </section>
+
+      <section class="table-band" aria-labelledby="tableTitle">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">Table</p>
+            <h2 id="tableTitle">지원 결과 표</h2>
+          </div>
+          <div class="table-count" id="tableCount">0건</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="university">대학</button></th>
+                <th><button type="button" data-sort="cohort">기수</button></th>
+                <th><button type="button" data-sort="overallGrade" id="overallGradeHeader">전체등급</button></th>
+                <th><button type="button" data-sort="mathScienceGrade" id="mathScienceGradeHeader">수과등급</button></th>
+                <th><button type="button" data-sort="admissionType">전형</button></th>
+                <th>지원학과</th>
+                <th><button type="button" data-sort="resultType">합격유형</button></th>
+                <th><button type="button" data-sort="resultGroup">합불</button></th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <div class="table-actions">
+          <button type="button" class="ghost-button" id="moreRowsButton">더 보기</button>
+        </div>
+      </section>
+
+      <section class="nearby-band" aria-labelledby="nearbyTitle">
+        <div class="section-title compact">
+          <div>
+            <p class="eyebrow">Nearest</p>
+            <h2 id="nearbyTitle">근접 사례</h2>
+          </div>
+        </div>
+        <div class="nearby-list" id="nearbyList"></div>
+      </section>
+    </main>
+
+    <script src="assets/admissions-data.js"></script>
+    <script src="assets/grade-conversion-rules.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
